@@ -1,29 +1,106 @@
+"""Sets up a lab router over Telnet: two loopback addresses, and OSPF area 0 on every interface.
+
+Telnet sends the password and every command across the network as plain text, so keep this to a
+closed lab. On real equipment use SSH, and close Telnet with "transport input ssh".
+
+usage: python3 Telnet <address of the router> [port]
+"""
 import getpass
+import re
+import socket
 import sys
-import telnetlib
 
-HOST = "192.168.122.71"
-user = raw_input("Enter your telnet username: ")
-password = getpass.getpass()
+COMMANDS = [
+    "conf t",
+    "int loop 0",
+    "ip address 1.1.1.1 255.255.255.255",
+    "int loop 1",
+    "ip address 2.2.2.2 255.255.255.255",
+    "router ospf 1",
+    "network 0.0.0.0 255.255.255.255 area 0",
+    "end",
+]
+SECONDS = 10
+IAC, DONT, DO, WONT, WILL = b"\xff", b"\xfe", b"\xfd", b"\xfc", b"\xfb"
 
-tn = telnetlib.Telnet(HOST)
 
-tn.read_until("Username: ")
-tn.write(user + "\n")
-if password:
-    tn.read_until("Password: ")
-    tn.write(password + "\n")
+class Telnet:
+    """As much of Telnet as the lesson needs: telnetlib was taken out of Python in version 3.13"""
 
-tn.write("enable\n")
-tn.write("cisco\n")
-tn.write("conf t\n")
-tn.write("int loop 0\n")
-tn.write("ip address 1.1.1.1 255.255.255.255\n")
-tn.write("int loop 1\n")
-tn.write("ip address 2.2.2.2 255.255.255.255\n")
-tn.write("router ospf 1\n")
-tn.write("network 0.0.0.0 255.255.255.255 area 0\n")
-tn.write("end\n")
-tn.write("exit\n")
+    def __init__(self, host, port):
+        self.sock = socket.create_connection((host, port), SECONDS)
+        self.stream = self.sock.makefile("rb")
+        self.session = ""
 
-print tn.read_all()
+    def read(self):
+        """The next character of text, or nothing when the router has closed the connection.
+        Every option the router offers or asks for is refused on the way."""
+        while True:
+            byte = self.stream.read(1)
+            if byte == IAC:
+                word, option = self.stream.read(1), self.stream.read(1)
+                if word == DO:
+                    self.sock.sendall(IAC + WONT + option)
+                elif word == WILL:
+                    self.sock.sendall(IAC + DONT + option)
+            elif byte != b"\0":
+                char = byte.decode("latin-1")
+                self.session += char
+                return char
+
+    def wait_for(self, prompt):
+        """Reads until the last line is the prompt, and gives that line"""
+        line = ""
+        while not re.fullmatch(prompt, line.strip()):
+            char = self.read()
+            if not char:
+                sys.exit("The router closed the connection.")
+            line = "" if char == "\n" else line + char
+        return line.strip()
+
+    def write(self, line):
+        self.sock.sendall(line.encode() + b"\n")
+
+
+def main():
+    if len(sys.argv) not in (2, 3):
+        sys.exit("usage: python3 Telnet <address of the router> [port]")
+    print("Telnet is not encrypted. Outside a lab, use SSH.", file=sys.stderr)
+    user = input("Enter your telnet username: ")
+    password = getpass.getpass()
+    enable = getpass.getpass("Enable password: ")
+
+    tn = Telnet(sys.argv[1], int(sys.argv[2]) if len(sys.argv) == 3 else 23)
+
+    tn.wait_for("Username:")
+    tn.write(user)
+    tn.wait_for("Password:")
+    tn.write(password)
+    prompt = tn.wait_for(r"Username:|[\w.-]+[>#]")
+    if prompt == "Username:":
+        sys.exit("The router refused the name or the password.")
+
+    if prompt.endswith(">"):
+        tn.write("enable")
+        tn.wait_for("Password:")
+        tn.write(enable)
+        if not tn.wait_for(r"Password:|[\w.-]+[>#]").endswith("#"):
+            sys.exit("The router refused the enable password.")
+
+    for command in COMMANDS:
+        tn.write(command)
+        tn.wait_for(r"[\w.-]+(\([\w-]+\))?#")
+    tn.write("exit")
+    while tn.read():
+        pass
+
+    print(tn.session)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except socket.timeout:
+        sys.exit(f"The router did not send what was expected within {SECONDS} seconds.")
+    except OSError as error:
+        sys.exit(f"No connection to the router: {error}")

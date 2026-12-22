@@ -17,15 +17,16 @@ They are for learning, and for networks and domains you own or have written perm
 
 | Script | What it does | How it is run |
 |---|---|---|
-| [Telnet](Telnet) | Signs in to one Cisco router over Telnet, gives it two loopback addresses, puts its interfaces in OSPF area 0, and prints the session | `python2 Telnet` |
+| [Telnet](Telnet) | Signs in to one Cisco router over Telnet, gives it two loopback addresses, puts its interfaces in OSPF area 0, and prints the session | `python3 Telnet 192.168.122.71` |
 | [subdomains](subdomains) | Takes names from a list, asks for `http://name.domain` with each one, and prints those that answer | `python3 subdomains example.com` |
 
 ## Before you run them
 
-- `Telnet` is written for Python 2 and does not start on Python 3. The address of the router, `192.168.122.71`, and its enable password, `cisco`, are written in the script, so change them to those of your lab.
-- Telnet sends the password across the network unencrypted. Keep it to a lab, and use SSH on real equipment.
+- Prefer SSH. Telnet sends the password and every command across the network unencrypted, so keep the first script to a closed lab.
+- `Telnet` needs Python 3 and nothing else. It asks for your user name, your password and the enable password, and keeps none of them. A virtual lab often gives each router a port of its own, and the port goes after the address: `python3 Telnet 127.0.0.1 5000`.
 - `subdomains` needs the `requests` package, and a list that is not in this repository: a file named `subdomain.txt` in the folder you run it from, with one name on each line.
-- `subdomains` sets no time limit, so a host that accepts the connection and never answers holds it up.
+- `subdomains` waits five seconds for each name, and passes over one that has not answered by then.
+- `python3 tests/test_scripts.py` tries both scripts without a network.
 
 <!-- about -->
 ## The author and the book

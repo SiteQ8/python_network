@@ -8,9 +8,9 @@ for sub in subs:
     url_to_check = f"http://{sub}.{sys.argv[1]}" 
 
     try:
-        requests.get(url_to_check)
+        requests.get(url_to_check, timeout=5)
     
-    except requests.ConnectionError: 
+    except requests.RequestException: 
         pass
     
     else:
