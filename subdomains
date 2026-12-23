@@ -1,7 +1,13 @@
 import requests 
 import sys 
 
-sub_list = open("subdomain.txt").read() 
+if len(sys.argv) < 2:
+    sys.exit("Usage: python3 " + sys.argv[0] + " <domain, such as example.com>")
+
+try:
+    sub_list = open("subdomain.txt").read()
+except FileNotFoundError:
+    sys.exit("The names to try are missing. Put them in a file named subdomain.txt in this folder, one on each line.")
 subs = sub_list.splitlines()
 
 for sub in subs:
