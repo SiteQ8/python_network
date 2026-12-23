@@ -1,15 +1,14 @@
-<!-- logo -->
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="about/logo-dark.svg">
-    <img src="about/logo.svg" height="84" alt="Python Network">
-  </picture>
-</p>
-<!-- /logo -->
+# <img src="about/mark.svg" width="36" height="36" alt="" align="center"> Python Network
 
-# Python Network
+<!-- film -->
+![Ten seconds of Python Network: the script asks for a name and two passwords and shows neither password, and in the same session both pass over the network as plain text](about/flow.gif)
 
-Two small Python scripts for lessons on networks. One sets up a router over Telnet, the other looks for the names under a domain.
+Two scripts for networking lessons. The first shows a password crossing the network in the clear.
+
+**[How it works](https://github.3li.info/python_network/)** | [بالعربية](#بالعربية)
+<!-- /film -->
+
+One sets up a router over Telnet, the other looks for the names under a domain.
 
 They are for learning, and for networks and domains you own or have written permission to test. Testing a system without permission is a crime in Kuwait and across the Gulf, whatever the intention.
 
@@ -24,40 +23,37 @@ They are for learning, and for networks and domains you own or have written perm
 
 - Prefer SSH. Telnet sends the password and every command across the network unencrypted, so keep the first script to a closed lab.
 - `Telnet` needs Python 3 and nothing else. It asks for your user name, your password and the enable password, and keeps none of them. A virtual lab often gives each router a port of its own, and the port goes after the address: `python3 Telnet 127.0.0.1 5000`.
+- In your own lab, Wireshark or tcpdump show you what the second window of the film shows: the name and both passwords as they cross the network. The listener in the film is a few lines of my own and is not in this repository.
 - `subdomains` needs the `requests` package, and a list that is not in this repository: a file named `subdomain.txt` in the folder you run it from, with one name on each line.
 - `subdomains` waits five seconds for each name, and passes over one that has not answered by then.
 - `python3 tests/test_scripts.py` tries both scripts without a network.
 
 <!-- about -->
-## The author and the book
+## In my textbook
 
-<a href="https://cyberingulf.3li.info/"><img src="about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
+<a href="https://cyberingulf.3li.info/"><img src="about/books-en.webp" width="280" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
-Python Network is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
+Chapter 8 of my textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/), uses the first script to show why SSH took the place of Telnet, and the second to find out which names of a domain answer from the internet.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When the router example is written again over SSH, the chapter on networks shows the two side by side, so the reader can see the difference in the traffic. It adds:
-
-- A router set up over Telnet, where a student sees why SSH took its place: the password crosses the network unencrypted (chapter 8, Network and Cloud Security, Residency and Sovereignty)
-- A simple way for a defender to see which names of a domain answer from the internet, by trying a list (chapter 8, Network and Cloud Security, Residency and Sovereignty)
+Python Network is the work of [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait. [My other tools](https://github.3li.info/)
 
 <br clear="both">
 
 <div dir="rtl">
 
-## عن الأداة والكتاب
+## بالعربية
 
-<a href="https://gulfcyber.3li.info/"><img src="about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+<!-- film-ar -->
+برنامجان صغيران لدروس الشبكات، يريك أولهما كلمة المرور وهي تمر في الشبكة مقروءة.
 
-&rlm;Python Network برنامجان صغيران بلغة بايثون لدروس الشبكات، يضبط الأول موجها باتصال Telnet ويبحث الآخر عن الأسماء الفرعية لنطاق.
+**[شرحها](https://github.3li.info/python_network/ar/)**
+<!-- /film-ar -->
 
-الأداة من إعداد [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
+<a href="https://gulfcyber.3li.info/"><img src="about/books-ar.webp" width="280" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
+يعرض الفصل السابع من كتابي [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/) البرنامج الأول ليرى الطالب لماذا حل SSH محل Telnet، ويعرض الفصل الثاني البرنامج الآخر ليعرف المدافع ما يرد من أسماء نطاقه على الإنترنت.
 
-حين يكتب مثال الموجه من جديد باستخدام SSH يعرض فصل الشبكات المثالين معا، ليرى القارئ الفرق بينهما في حركة الشبكة.
-
-- طريقة بسيطة يعرف بها المدافع ما يظهر من نطاقه على الإنترنت، وهي تجربة قائمة من الأسماء عليه (الفصل 2، التهديدات والمهاجمون)
-- مثال على ضبط موجه باتصال Telnet، يرى فيه الطالب لماذا حل SSH محله، لأن كلمة المرور تمر في الشبكة دون تشفير (الفصل 7، أمن الشبكات)
+&rlm;Python Network من عمل [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات في الكويت، و[هذه بقية أدواتي](https://github.3li.info/ar/).
 
 <br clear="both">
 
